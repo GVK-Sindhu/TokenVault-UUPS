@@ -16,8 +16,28 @@ This project implements a production-grade upgradeable smart contract system usi
 
 3. **Run Tests**
    ```bash
+   ```
    npx hardhat test
    ```
+   **Note**: Test coverage focuses on critical upgrade paths, access control, and state preservation across versions.
+
+## Security Considerations
+
+- All implementation contracts disable initializers using `_disableInitializers()` to prevent direct initialization attacks.
+- UUPS upgrades are restricted via `UPGRADER_ROLE` and enforced through `_authorizeUpgrade`.
+- Storage layout follows an append-only strategy with explicit gaps to prevent storage collisions.
+- External entry points follow checks-effects-interactions where applicable.
+- Emergency withdrawal logic preserves internal accounting by delegating to parent `_withdraw` logic.
+
+## Events
+
+The system emits events for critical state changes including:
+- Deposits and withdrawals
+- Yield claims
+- Pausing/unpausing deposits
+- Upgrade-related configuration changes
+
+These events support off-chain indexing and monitoring in production environments.
 
 ## Deployment and Upgrades
 
@@ -51,7 +71,7 @@ To ensure safe upgrades without storage collisions, we adhere to the **Append-On
   - V3 reserves 50 slots total (2 used, 48 gap).
 - **New Variables**: New state variables are always added *after* the previous version's variables (due to inheritance order) and before the new gap.
 
-This alignment ensures that if OpenZeppelin libraries update or if we add variables in future versions, the storage slots remain aligned.
+This alignment ensures compatibility even if OpenZeppelin base contracts introduce additional storage variables in future versions.
 
 ## Access Control Design
 
