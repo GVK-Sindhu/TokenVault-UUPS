@@ -1,0 +1,2 @@
+setup: npm install
+test: npx hardhat test
